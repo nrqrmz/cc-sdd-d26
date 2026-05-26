@@ -11,6 +11,8 @@ class Order < ApplicationRecord
   geocoded_by :address
   after_validation :geocode, if: -> { address.present? && address_changed? }
 
+  after_update_commit :broadcast_kanban_transition
+
   def total
     order_items.reject(&:marked_for_destruction?).sum(&:subtotal)
   end
@@ -39,5 +41,12 @@ class Order < ApplicationRecord
     return if order_items.reject(&:marked_for_destruction?).any?
 
     errors.add(:base, "must have at least one item")
+  end
+
+  def broadcast_kanban_transition
+    return unless saved_change_to_status?
+    return unless %w[en_route delivered].include?(status)
+
+    KanbanBroadcaster.new(self, saved_change_to_status.first).call
   end
 end
