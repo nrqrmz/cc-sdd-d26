@@ -30,8 +30,7 @@ class KanbanBroadcasterTest < ActiveSupport::TestCase
       KanbanBroadcaster.new(order, "assigned").call
     end
 
-    remove = payloads.find { |p| p["data"].to_s.include?(%(action="remove")) } ||
-             payloads.find { |p| p.to_s.include?(%(action="remove")) }
+    remove = payloads.find { |p| p.to_s.include?(%(action="remove")) }
     assert remove, "expected a remove turbo-stream broadcast"
     assert_match(/target="order_#{order.id}"/, remove.to_s)
   end
@@ -52,17 +51,22 @@ class KanbanBroadcasterTest < ActiveSupport::TestCase
 
   def create_order_with_status(status)
     suffix = SecureRandom.hex(4)
-    rider = User.create!(email: "rider_#{suffix}@example.com", password: "password123", role: :rider)
-    product = Product.create!(name: "Margarita-#{suffix}", price: 150)
     order = Order.new(
       recipient_name: "Ana Gómez",
       recipient_phone: "5512345678",
       address: "Colima 143, CDMX",
-      rider: rider,
+      rider: build_rider(suffix),
       status: status
     )
-    order.order_items.build(product: product, quantity: 1)
-    order.save!
+    order.order_items.build(product: build_product(suffix), quantity: 1) && order.save!
     order
+  end
+
+  def build_rider(suffix)
+    User.create!(email: "rider_#{suffix}@example.com", password: "password123", role: :rider)
+  end
+
+  def build_product(suffix)
+    Product.create!(name: "Margarita-#{suffix}", price: 150)
   end
 end
