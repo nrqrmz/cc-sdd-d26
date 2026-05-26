@@ -4,7 +4,7 @@
   <header class="board__top">
     <div>
       <h1 class="board__title">Tablero de órdenes</h1>
-      <p class="board__sub"><%= @active_count %> órdenes activas</p>
+      <%= render "active_count", count: @active_count %>
     </div>
     <%= link_to new_manager_order_path, class: "btn btn-brand" do %>
       <i class="fa-solid fa-plus"></i> Nueva orden
@@ -18,9 +18,11 @@
         <div class="kanban-column__head">
           <span class="kanban-column__dot"></span>
           <span class="kanban-column__title"><%= Manager::OrdersController::STATUS_LABELS[status] %></span>
-          <span class="kanban-column__count"><%= orders.size %></span>
+          <%= render "column_count", status: status, count: orders.size %>
         </div>
-        <%= render partial: "card", collection: orders, as: :order %>
+        <div id="orders_<%= status %>" class="kanban-column__list">
+          <%= render partial: "card", collection: orders, as: :order %>
+        </div>
       </section>
     <% end %>
   </div>
