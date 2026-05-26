@@ -36,3 +36,7 @@
   &__unassigned { font-size: 12.5px; color: #AEB3BD; font-style: italic; }
   &__total { font-family: $headers-font; font-size: 15.5px; font-weight: 800; letter-spacing: -0.4px; }
 }
+
+.order-card-wrapper {
+  display: contents;
+}
