@@ -1,6 +1,8 @@
 require "test_helper"
 
 class OrderTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   def valid_attrs
     { recipient_name: "Ana Gómez", recipient_phone: "5512345678", address: "Colima 143, CDMX" }
   end
@@ -88,7 +90,6 @@ class OrderTest < ActiveSupport::TestCase
   end
 
   test "mark_en_route! broadcasts 4 streams to manager_kanban" do
-    include_action_cable_test_helper!
     rider = User.create!(email: "r_bcast@example.com", password: "password123", role: :rider)
     order = create_order
     order.assign_to!(rider)
@@ -97,7 +98,6 @@ class OrderTest < ActiveSupport::TestCase
   end
 
   test "mark_delivered! broadcasts 5 streams to manager_kanban" do
-    include_action_cable_test_helper!
     rider = User.create!(email: "r_bcast2@example.com", password: "password123", role: :rider)
     order = create_order
     order.assign_to!(rider)
@@ -107,7 +107,6 @@ class OrderTest < ActiveSupport::TestCase
   end
 
   test "assign_to! does not broadcast (status change is out of scope)" do
-    include_action_cable_test_helper!
     rider = User.create!(email: "r_bcast3@example.com", password: "password123", role: :rider)
     order = create_order
 
@@ -115,7 +114,6 @@ class OrderTest < ActiveSupport::TestCase
   end
 
   test "update without status change does not broadcast" do
-    include_action_cable_test_helper!
     rider = User.create!(email: "r_bcast4@example.com", password: "password123", role: :rider)
     order = create_order
     order.assign_to!(rider)
@@ -131,11 +129,5 @@ class OrderTest < ActiveSupport::TestCase
     order.order_items.build(product: product, quantity: 1)
     order.save!
     order
-  end
-
-  def include_action_cable_test_helper!
-    return if self.class.include?(ActionCable::TestHelper)
-
-    self.class.include ActionCable::TestHelper
   end
 end
