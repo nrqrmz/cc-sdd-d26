@@ -2,6 +2,8 @@ require "application_system_test_case"
 
 class ManagerKanbanLiveTest < ApplicationSystemTestCase
   setup do
+    OrderItem.delete_all
+    Order.delete_all
     @manager = User.create!(email: "manager_live@example.com", password: "password123", role: :manager)
     @rider = User.create!(email: "rider_live@example.com", password: "password123", role: :rider)
     @product = Product.create!(name: "Margarita", price: 150)
