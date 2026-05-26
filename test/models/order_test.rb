@@ -1,6 +1,6 @@
 require "test_helper"
 
-class OrderTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
+class OrderTest < ActiveSupport::TestCase
   def valid_attrs
     { recipient_name: "Ana Gómez", recipient_phone: "5512345678", address: "Colima 143, CDMX" }
   end
